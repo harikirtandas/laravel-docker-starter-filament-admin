@@ -1,0 +1,37 @@
+# laravel-docker-starter-filament-admin
+
+Contexto para Claude Code (y para quien llegue al repo). Idioma de trabajo: español. Nombres de clases, tablas y variables en inglés.
+
+## Qué es
+
+- Starter de la familia `laravel-docker-starter-*`: Laravel 13 + **Filament 5** (paneles `/admin` y `/portal`) + **PostgreSQL 17** + Redis + Mailpit, con Shield/permission, activitylog, backup, 2FA y EN/ES.
+- **En el repo del template**, `src/` está en `.gitignore`: se versiona la receta (`docker/`, `stubs/`, `Makefile`), no el código. **En un proyecto creado desde el template**, después de `make track-src`, `src/` es la app y se versiona.
+- Antes de tocar algo, mirá si estás en el template (no hay `src/` versionado) o en un proyecto (sí lo hay). Las mejoras del andamiaje van en el template; las de la app, en `src/` del proyecto.
+
+## Cómo se trabaja
+
+- Todo corre en Docker: `docker compose exec app php artisan ...`, `make shell`, `make tinker`, `make db-shell` (psql). No hace falta PHP local.
+- Antes de dar algo por terminado: `make check` (Pint `--test`, Larastan nivel 6, Pest). Es lo mismo que corre el CI.
+- Recurso nuevo de Filament: `php artisan make:filament-resource Model --panel=admin`, después `php artisan shield:generate --all --panel=admin --ignore-existing-policies` y `make lint` (Pint agrega `declare(strict_types=1)`, que el test de arquitectura exige en `App\`).
+- Textos visibles siempre con `__()`, con la clave en `lang/en/*.php` **y** en `lang/es/*.php`. `tests/Feature/TranslationsTest.php` falla si falta alguna.
+
+## Decisiones que no hay que deshacer sin pensarlo
+
+- **`DB_CONNECTION`, `DB_DATABASE`, `CACHE_STORE`, `QUEUE_CONNECTION`, `SESSION_DRIVER` y `MAIL_MAILER` NUNCA van en `environment:` del compose.** Viven en `src/.env` (los escribe `docker/patch-env.sh`). Laravel lee `$_SERVER` antes que `.env`, y una variable real del contenedor no la puede pisar `phpunit.xml`: los tests dejarían de ir a la base `testing`. `DB_HOST`, `REDIS_HOST` y `MAIL_HOST` sí van en `environment:`.
+- **Tests contra PostgreSQL** (base `testing`, creada por `docker/postgres/init-testing-db.sh` al iniciar el volumen), no SQLite.
+- **`super_admin` vía `Gate::before`** (`filament-shield.super_admin.define_via_gate = true`). Permisos en `snake` con `:` (`view_any:user`). Los métodos por recurso salen de `resources.manage` con `policies.merge = false`.
+- **Auditoría de solo lectura:** `App\Policies\ActivityPolicy` devuelve `false` en create/update/delete. Está en `stubs/` para que Shield no la regenere (`--ignore-existing-policies`). `ActivityPolicy` y `RolePolicy` (modelos de paquetes) se registran a mano en `AppServiceProvider`.
+- **`LogAuthenticationActivity` no se registra a mano:** Laravel lo descubre en `app/Listeners`. Registrarlo con `Event::subscribe` duplicaba cada entrada del log `auth`.
+- **`User::$attributes` con los defaults de las columnas nuevas:** con `Model::shouldBeStrict()`, un usuario recién creado sin esas claves lanza `MissingAttributeException` al consultar el 2FA.
+- **`User::preferredLocale()`:** los emails (incluido el código 2FA) salen por la cola, donde no hay request. Sin esto llegan en el idioma por defecto.
+- **`docker/configure.php` hace reemplazos exactos** sobre las configs publicadas y falla si no encuentra el texto. Si falla después de subir un paquete, revisá la config nueva y actualizá el reemplazo; no lo hagas tolerante.
+- **Versiones mayores fijas en `docker/install.sh`.** Para subir una (Filament 6, por ejemplo): cambiá la versión, `rm -rf src && docker compose down -v && make install`, `make check` y ajustá `stubs/`.
+- El `Dockerfile` reutiliza el grupo si el GID ya existe (GID 20 de Mac = `dialout` en Debian), como el resto de la familia.
+
+## Probar un cambio en la receta (template)
+
+```bash
+docker compose down -v && rm -rf src && make install && make check
+```
+
+Si cambiaste un stub, Pint lo reformatea al instalar: copiá de vuelta a `stubs/` la versión formateada para que la receta quede limpia.
