@@ -1,0 +1,97 @@
+# CI de los proyectos creados desde este template: estilo (Pint), análisis
+# estático (Larastan) y tests (Pest) contra PostgreSQL 17, igual que en local.
+#
+# En el repo del template no hay src/ (es la receta, no el código), así que el
+# primer paso lo detecta y el resto se saltea. En un proyecto, después de
+# `make track-src`, corre completo.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: testing
+          POSTGRES_USER: laravel
+          POSTGRES_PASSWORD: secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U laravel -d testing"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    defaults:
+      run:
+        working-directory: src
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: laravel
+      DB_PASSWORD: secret
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ¿Hay proyecto en src/?
+        id: project
+        working-directory: .
+        run: |
+          if [ -f src/artisan ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Sin src/: es el repo del template. No hay nada que testear."
+          fi
+
+      - name: PHP 8.4
+        if: steps.project.outputs.present == 'true'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, pgsql, intl, bcmath, zip, gd, exif, pcntl, redis
+          coverage: none
+
+      - name: Caché de Composer
+        if: steps.project.outputs.present == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('src/composer.lock') }}
+
+      - name: Dependencias
+        if: steps.project.outputs.present == 'true'
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: .env de CI
+        if: steps.project.outputs.present == 'true'
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+
+      - name: Pint
+        if: steps.project.outputs.present == 'true'
+        run: vendor/bin/pint --test
+
+      - name: Larastan
+        if: steps.project.outputs.present == 'true'
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+      - name: Tests (Pest)
+        if: steps.project.outputs.present == 'true'
+        run: php artisan test
+
+      - name: Dependencias con vulnerabilidades conocidas
+        if: steps.project.outputs.present == 'true'
+        # Los paquetes abandonados se informan pero no frenan el CI (vienen de dependencias de dev).
+        run: composer audit --abandoned=report
