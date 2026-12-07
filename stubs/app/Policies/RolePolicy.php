@@ -30,11 +30,19 @@ class RolePolicy
 
     public function update(User $user, Role $role): bool
     {
-        return $user->can('update:role');
+        return $user->can('update:role') && ! self::isSuperAdminRole($role);
     }
 
     public function delete(User $user, Role $role): bool
     {
-        return $user->can('delete:role');
+        return $user->can('delete:role') && ! self::isSuperAdminRole($role);
+    }
+
+    /**
+     * El rol super_admin solo lo toca super_admin (que pasa por Gate::before).
+     */
+    private static function isSuperAdminRole(Role $role): bool
+    {
+        return $role->name === config('filament-shield.super_admin.name');
     }
 }

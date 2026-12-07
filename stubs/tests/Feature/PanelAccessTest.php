@@ -2,7 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Filament\Admin\Pages\Auth\Login;
 use App\Models\User;
+use Filament\Facades\Filament;
+
+use function Pest\Livewire\livewire;
 
 it('sends guests to the login page', function (string $panel) {
     $this->get("/{$panel}")->assertRedirect("/{$panel}/login");
@@ -33,10 +37,36 @@ it('keeps two-factor authentication optional in the portal', function () {
     $this->actingAs($user)->get('/portal')->assertOk();
 });
 
-it('keeps non-admin roles out of the admin panel', function () {
+it('sends portal-only roles from the admin panel to the portal', function () {
     $user = User::factory()->withEmailAuthentication()->withRole('panel_user')->create();
 
-    $this->actingAs($user)->get('/admin')->assertForbidden();
+    $this->actingAs($user)->get('/admin')->assertRedirect('/portal');
+    $this->actingAs($user)->get('/admin/users')->assertRedirect('/portal');
+});
+
+it('lets portal-only users sign in through the admin login and lands them in the portal', function () {
+    Filament::setCurrentPanel('admin');
+    $user = User::factory()->withRole('panel_user')->create(['email' => 'faculty@example.com']);
+
+    livewire(Login::class)
+        ->fillForm(['email' => 'faculty@example.com', 'password' => 'password'])
+        ->call('authenticate')
+        ->assertHasNoFormErrors();
+
+    $this->assertAuthenticatedAs($user);
+    $this->get('/admin')->assertRedirect('/portal');
+});
+
+it('still rejects inactive users at the admin login', function () {
+    Filament::setCurrentPanel('admin');
+    User::factory()->inactive()->withRole('panel_user')->create(['email' => 'gone@example.com']);
+
+    livewire(Login::class)
+        ->fillForm(['email' => 'gone@example.com', 'password' => 'password'])
+        ->call('authenticate')
+        ->assertHasFormErrors(['email']);
+
+    $this->assertGuest();
 });
 
 it('blocks inactive users even if they have a role', function (string $panel) {

@@ -54,6 +54,10 @@ services:
 
   postgres:
     image: postgres:17
+    # Solo en localhost, para verla con DBeaver, TablePlus o psql desde la Mac.
+    # 5433 para no chocar con un Postgres instalado en la máquina.
+    ports:
+      - "127.0.0.1:${DB_FORWARD_PORT:-5433}:5432"
     environment:
       POSTGRES_DB: ${DB_DATABASE:-laravel}
       POSTGRES_USER: ${DB_USERNAME:-laravel}

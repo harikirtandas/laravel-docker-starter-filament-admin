@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
+use App\Filament\Admin\Pages\Auth\Login;
 use App\Providers\Filament\Concerns\ConfiguresPanel;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Pages\Dashboard;
@@ -14,7 +15,8 @@ use Filament\Widgets\AccountWidget;
 
 /**
  * Panel /admin: dirección y equipo administrativo. 2FA obligatorio.
- * Quién entra lo decide User::canAccessPanel() con config('starter.admin_roles').
+ * Quién entra lo decide User::canAccessPanel() con config('starter.admin_roles');
+ * quien solo puede usar el Portal es redirigido ahí (App\Http\Middleware\Authenticate).
  */
 class AdminPanelProvider extends PanelProvider
 {
@@ -26,6 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->login(Login::class)
             ->colors([
                 'primary' => Color::Amber,
                 'gray' => Color::Stone,

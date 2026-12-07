@@ -2,7 +2,7 @@
 
 Plantilla de GitHub para arrancar una **plataforma de gestión institucional** con Laravel dockerizado: **Filament 5** como interfaz (paneles `/admin` y `/portal`), **PostgreSQL 17**, **Redis**, roles y permisos, auditoría, backups, **2FA** y la interfaz en **inglés y español** desde el primer commit. Todo con un solo comando.
 
-Es la base de proyectos como BIHS Manager, pero no tiene nada específico de ninguna institución. Lo propio de cada una (nombre, roles, módulos) se agrega en el proyecto creado desde el template.
+No tiene nada específico de ninguna institución. Lo propio de cada una (nombre, roles, módulos) se agrega en el proyecto creado desde el template.
 
 Igual que el resto de la familia, este repo **no contiene código de Laravel**. Versiona la receta (Docker, Makefile, scripts y `stubs/`) y `make install` genera el proyecto con las últimas versiones estables.
 
@@ -147,8 +147,27 @@ Producción: imagen final, Caddy o TLS, deploy y hardening del servidor. Tampoco
 
 ## Puertos y datos
 
-- `APP_PORT` (8000), `MAILPIT_PORT` (8025) y `VITE_PORT` (5173) se cambian copiando `.env.example` a `.env` en la raíz (no en `src/`).
+- `APP_PORT` (8000), `MAILPIT_PORT` (8025), `DB_FORWARD_PORT` (5433) y `VITE_PORT` (5173) se cambian copiando `.env.example` a `.env` en la raíz (no en `src/`).
 - Los datos viven en los volúmenes `postgres-data` y `redis-data`. Para borrarlos de verdad: `docker compose down -v`.
+- **Los volúmenes llevan el nombre de la carpeta del repo** (`<carpeta>_postgres-data`). Si renombrás la carpeta, Compose arranca con una base vacía y los datos quedan en los volúmenes viejos (`docker volume ls`).
+- **Después de cambiar `src/.env`, reiniciá el worker y el scheduler** (`docker compose restart worker scheduler`): son procesos largos y siguen con la configuración que leyeron al arrancar. Si los mails no llegan a Mailpit, empezá por acá. `REDIS_PREFIX` y `CACHE_PREFIX` quedan fijos en `src/.env` para que cambiar `APP_NAME` no mueva las claves de la cola.
+
+## Base de datos (PostgreSQL)
+
+Hay dos bases en el mismo servidor: **`laravel`**, la de desarrollo, y **`testing`**, que usan los tests y se vacía en cada `make check`. Para mirar datos, usá siempre `laravel`.
+
+**Desde la terminal:** `make db-shell` abre `psql` en `laravel`. `\dt` lista las tablas, `\d users` muestra la estructura de una tabla y `\q` sale.
+
+**Con DBeaver (o TablePlus, DataGrip):** Postgres escucha en el puerto `5433`, solo en `127.0.0.1`. No se expone a la red.
+
+1. *Nueva conexión* → **PostgreSQL**.
+2. Host `localhost`, puerto `5433`, base de datos `laravel`, usuario `laravel`, contraseña `secret`.
+3. La primera vez, aceptá descargar el driver. *Probar conexión* → *Finalizar*.
+4. Las tablas están en **laravel → Schemas → public → Tables**. Para ver también la base `testing`, en la pestaña *PostgreSQL* de la conexión marcá *Mostrar todas las bases de datos*.
+
+Si el puerto choca con otro servicio, cambiá `DB_FORWARD_PORT` en el `.env` de la raíz y corré `docker compose up -d postgres`.
+
+**Mailpit** (los mails de desarrollo, incluidos los códigos de 2FA): <http://localhost:8025>.
 - `app`, `worker` y `scheduler` corren con tu UID/GID, así los archivos de `src/` quedan a tu nombre en Mac y en Linux. El Dockerfile reutiliza el grupo si el GID ya existe (en Mac, el 20 es `dialout` en Debian).
 
 ## Variantes relacionadas

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament\Concerns;
 
+use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\SetLocale;
 use Filament\Actions\Action;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Auth\MultiFactor\Email\EmailAuthentication;
-use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;

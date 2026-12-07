@@ -39,6 +39,12 @@ for f in .env .env.example; do
     set_var "$f" APP_FALLBACK_LOCALE en
     set_var "$f" APP_FAKER_LOCALE en_US
     set_var "$f" APP_URL "http://localhost:${APP_PORT:-8000}"
+    # Prefijos de Redis y caché fijos, independientes de APP_NAME: si después se
+    # cambia el nombre visible, la cola no cambia de claves (un worker en marcha
+    # seguiría escuchando las viejas y los mails, incluido el código 2FA, no
+    # saldrían). Solo si faltan: no pisa un valor elegido a mano.
+    grep -q '^REDIS_PREFIX=' "$f" || set_var "$f" REDIS_PREFIX "${DB_NAME}-database-"
+    grep -q '^CACHE_PREFIX=' "$f" || set_var "$f" CACHE_PREFIX "${DB_NAME}-cache-"
     # Roles que entran a /admin (coma separados). Ver config/starter.php.
     set_var "$f" ADMIN_ROLES super_admin
     # Backups (spatie/laravel-backup): destino(s), cifrado del zip y a quién avisar.

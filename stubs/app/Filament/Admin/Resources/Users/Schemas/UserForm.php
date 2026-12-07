@@ -9,6 +9,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 
@@ -53,7 +54,14 @@ class UserForm
                     ->schema([
                         Select::make('roles')
                             ->label(__('app.users.fields.roles'))
-                            ->relationship('roles', 'name')
+                            ->relationship(
+                                'roles',
+                                'name',
+                                // Solo un super_admin puede dar el rol super_admin.
+                                fn (Builder $query): Builder => auth()->user()?->hasRole(config('filament-shield.super_admin.name'))
+                                    ? $query
+                                    : $query->where('name', '!=', config('filament-shield.super_admin.name')),
+                            )
                             ->multiple()
                             ->preload()
                             ->searchable(),
