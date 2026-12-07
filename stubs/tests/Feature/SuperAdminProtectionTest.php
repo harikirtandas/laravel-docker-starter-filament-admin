@@ -27,7 +27,7 @@ beforeEach(function () {
     $this->manager = User::factory()->withEmailAuthentication()->withRole('manager')->create();
 });
 
-it('does not let other roles edit or delete a super_admin user', function () {
+test('otros roles no pueden editar ni borrar a un usuario super_admin', function () {
     $superAdmin = User::factory()->withRole('super_admin')->create();
 
     expect($this->manager->can('update', $superAdmin))->toBeFalse()
@@ -35,13 +35,13 @@ it('does not let other roles edit or delete a super_admin user', function () {
         ->and($this->manager->can('update', User::factory()->create()))->toBeTrue();
 });
 
-it('does not let other roles edit or delete the super_admin role', function () {
+test('otros roles no pueden editar ni borrar el rol super_admin', function () {
     expect($this->manager->can('update', Role::findByName('super_admin')))->toBeFalse()
         ->and($this->manager->can('delete', Role::findByName('super_admin')))->toBeFalse()
         ->and($this->manager->can('update', Role::findByName('manager')))->toBeTrue();
 });
 
-it('does not let other roles grant super_admin', function () {
+test('otros roles no pueden dar el rol super_admin', function () {
     Filament::setCurrentPanel('admin');
     $this->actingAs($this->manager);
     $superAdminId = Role::findByName('super_admin')->id;

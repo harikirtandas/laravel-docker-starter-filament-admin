@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-arch('no debugging helpers left behind')
+arch('no quedan helpers de depuración')
     ->expect(['dd', 'dump', 'ddd', 'ray', 'var_dump', 'print_r', 'die'])
     ->not->toBeUsed();
 
-arch('app code uses strict types')
+arch('el código de App usa strict_types')
     ->expect('App')
     ->toUseStrictTypes();
 
-arch('models do not depend on Filament UI classes')
+arch('los modelos no dependen de clases de interfaz de Filament')
     ->expect('App\Models')
     ->not->toUse([
         'Filament\Resources',
@@ -20,10 +20,10 @@ arch('models do not depend on Filament UI classes')
         'Filament\Actions',
     ]);
 
-arch('policies are named *Policy')
+arch('las policies se llaman *Policy')
     ->expect('App\Policies')
     ->toHaveSuffix('Policy');
 
-arch('no env() outside config files')
+arch('env() solo se usa en los archivos de config')
     ->expect('env')
     ->toOnlyBeUsedIn('config');

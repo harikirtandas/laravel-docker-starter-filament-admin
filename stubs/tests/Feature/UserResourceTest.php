@@ -19,7 +19,7 @@ beforeEach(function () {
     $this->actingAs($this->admin);
 });
 
-it('lists users', function () {
+test('lista los usuarios', function () {
     $users = User::factory()->count(3)->create();
 
     livewire(ListUsers::class)
@@ -27,7 +27,7 @@ it('lists users', function () {
         ->assertCanSeeTableRecords($users);
 });
 
-it('creates a user with roles and a hashed password', function () {
+test('crea un usuario con roles y la contraseña hasheada', function () {
     $role = Role::findOrCreate('panel_user', 'web');
 
     livewire(CreateUser::class)
@@ -48,7 +48,7 @@ it('creates a user with roles and a hashed password', function () {
         ->and(Hash::check('a-long-enough-password', $user->password))->toBeTrue();
 });
 
-it('rejects short passwords', function () {
+test('rechaza contraseñas cortas', function () {
     livewire(CreateUser::class)
         ->fillForm([
             'name' => 'New Person',
@@ -59,7 +59,7 @@ it('rejects short passwords', function () {
         ->assertHasFormErrors(['password']);
 });
 
-it('keeps the current password when the field is left blank', function () {
+test('mantiene la contraseña actual si el campo queda vacío', function () {
     $user = User::factory()->create();
     $hash = $user->password;
 
@@ -73,7 +73,7 @@ it('keeps the current password when the field is left blank', function () {
         ->password->toBe($hash);
 });
 
-it('resets two-factor authentication', function () {
+test('resetea el 2FA', function () {
     $user = User::factory()->withEmailAuthentication()->create();
 
     livewire(ListUsers::class)
@@ -82,7 +82,7 @@ it('resets two-factor authentication', function () {
     expect($user->fresh()->hasEmailAuthentication())->toBeFalse();
 });
 
-it('forbids the users screen to roles without permission', function () {
+test('prohíbe la pantalla de usuarios a roles sin permiso', function () {
     Role::findOrCreate('staff', 'web');
     config(['starter.admin_roles' => ['super_admin', 'staff']]);
     $staff = User::factory()->withEmailAuthentication()->withRole('staff')->create();

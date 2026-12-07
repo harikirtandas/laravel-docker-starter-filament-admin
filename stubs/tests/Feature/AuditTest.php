@@ -9,7 +9,7 @@ use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
-it('records who changed what on a user', function () {
+test('registra quién cambió qué en un usuario', function () {
     $admin = User::factory()->create();
     $user = User::factory()->create(['name' => 'Before']);
 
@@ -24,7 +24,7 @@ it('records who changed what on a user', function () {
         ->and($activity->attribute_changes['attributes'])->toBe(['name' => 'After']);
 });
 
-it('never writes passwords or 2FA secrets to the log', function () {
+test('nunca escribe contraseñas ni secretos de 2FA en el log', function () {
     $user = User::factory()->create();
     $user->update(['password' => 'a-new-long-password']);
     $user->saveAppAuthenticationSecret('SECRET');
@@ -32,7 +32,7 @@ it('never writes passwords or 2FA secrets to the log', function () {
     expect(Activity::query()->where('event', 'updated')->count())->toBe(0);
 });
 
-it('logs sign-ins in the auth log', function () {
+test('registra los logins en el log auth', function () {
     $user = User::factory()->create();
 
     event(new Login('web', $user, false));
@@ -43,7 +43,7 @@ it('logs sign-ins in the auth log', function () {
         ->and($activity->properties->keys()->all())->toContain('ip', 'user_agent');
 });
 
-it('logs failed sign-ins without the password', function () {
+test('registra los logins fallidos sin la contraseña', function () {
     event(new Failed('web', null, ['email' => 'someone@example.com', 'password' => 'guess']));
 
     $activity = Activity::query()->where('log_name', 'auth')->sole();
@@ -52,7 +52,7 @@ it('logs failed sign-ins without the password', function () {
         ->and($activity->properties->has('password'))->toBeFalse();
 });
 
-it('lets the audit log be viewed but never edited or deleted', function () {
+test('la auditoría se puede ver pero nunca editar ni borrar', function () {
     Permission::findOrCreate('view_any:activity', 'web');
     Permission::findOrCreate('view:activity', 'web');
     Role::findOrCreate('auditor', 'web')->givePermissionTo(['view_any:activity', 'view:activity']);

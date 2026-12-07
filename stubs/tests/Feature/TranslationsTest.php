@@ -33,7 +33,7 @@ function translationKeys(string $locale): array
     return $keys;
 }
 
-it('has the same translation keys in every enabled locale', function (string $locale) {
+test('tiene las mismas claves de traducción en todos los idiomas habilitados', function (string $locale) {
     $reference = translationKeys('en');
     $keys = translationKeys($locale);
 
