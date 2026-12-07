@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Admin\Resources\Users\Tables;
 
+use App\Actions\Users\InviteUser;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -34,6 +35,17 @@ class UsersTable
                 IconColumn::make('is_active')
                     ->label(__('app.users.fields.is_active'))
                     ->boolean(),
+                TextColumn::make('invitation')
+                    ->label(__('invitations.fields.invitation'))
+                    ->state(fn (User $record): ?string => match (true) {
+                        $record->hasPendingInvitation() => 'pending',
+                        $record->invitation_accepted_at !== null => 'accepted',
+                        default => null,
+                    })
+                    ->formatStateUsing(fn (string $state): string => __("invitations.status.{$state}"))
+                    ->badge()
+                    ->color(fn (string $state): string => $state === 'pending' ? 'warning' : 'success')
+                    ->placeholder('—'),
                 IconColumn::make('has_mfa')
                     ->label(__('app.users.fields.mfa'))
                     ->state(fn (User $record): bool => self::hasMultiFactor($record))
@@ -60,6 +72,18 @@ class UsersTable
             ])
             ->recordActions([
                 EditAction::make(),
+                Action::make('resendInvitation')
+                    ->label(__('invitations.actions.resend'))
+                    ->icon('heroicon-o-envelope')
+                    ->requiresConfirmation()
+                    ->modalDescription(__('invitations.actions.resend_confirm'))
+                    ->visible(fn (User $record): bool => $record->hasPendingInvitation())
+                    ->authorize('update')
+                    ->action(function (User $record): void {
+                        app(InviteUser::class)->handle($record);
+
+                        Notification::make()->title(__('invitations.actions.sent'))->success()->send();
+                    }),
                 Action::make('resetMultiFactor')
                     ->label(__('app.users.actions.reset_mfa'))
                     ->icon('heroicon-o-key')

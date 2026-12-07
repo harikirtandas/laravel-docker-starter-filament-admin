@@ -45,6 +45,8 @@ for f in .env .env.example; do
     # saldrían). Solo si faltan: no pisa un valor elegido a mano.
     grep -q '^REDIS_PREFIX=' "$f" || set_var "$f" REDIS_PREFIX "${DB_NAME}-database-"
     grep -q '^CACHE_PREFIX=' "$f" || set_var "$f" CACHE_PREFIX "${DB_NAME}-cache-"
+    # Carpeta de los backups (fija, como los prefijos).
+    grep -q '^BACKUP_NAME=' "$f" || set_var "$f" BACKUP_NAME "${DB_NAME}"
     # Roles que entran a /admin (coma separados). Ver config/starter.php.
     set_var "$f" ADMIN_ROLES super_admin
     # Backups (spatie/laravel-backup): destino(s), cifrado del zip y a quién avisar.

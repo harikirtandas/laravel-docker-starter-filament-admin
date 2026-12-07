@@ -8,6 +8,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Hash;
@@ -32,8 +33,18 @@ class UserForm
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true),
+                        // Al crear: por defecto se invita por email y la persona elige su
+                        // contraseña. No se guarda (CreateUser lo usa y lo saca).
+                        Toggle::make('send_invitation')
+                            ->label(__('invitations.fields.send_invitation'))
+                            ->helperText(__('invitations.fields.send_invitation_help'))
+                            ->default(true)
+                            ->live()
+                            ->visibleOn('create')
+                            ->columnSpanFull(),
                         TextInput::make('password')
                             ->label(__('app.users.fields.password'))
+                            ->hidden(fn (string $operation, Get $get): bool => $operation === 'create' && (bool) $get('send_invitation'))
                             ->helperText(fn (string $operation): ?string => $operation === 'edit'
                                 ? __('app.users.helpers.password_keep')
                                 : null)

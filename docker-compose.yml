@@ -1,6 +1,10 @@
 # Anchor compartido: app, worker y scheduler usan la misma imagen y el mismo
 # código, solo cambia el comando (ver 02-arquitectura: "un código, tres procesos").
 x-php: &php
+  # Una sola imagen para los tres servicios (sin esto, Compose construye tres
+  # copias iguales: app, worker y scheduler). COMPOSE_PROJECT_NAME lo exporta el
+  # Makefile (nombre de la carpeta), así cada proyecto tiene la suya.
+  image: ${COMPOSE_PROJECT_NAME:-laravel-starter}-php:dev
   build:
     context: .
     dockerfile: docker/Dockerfile

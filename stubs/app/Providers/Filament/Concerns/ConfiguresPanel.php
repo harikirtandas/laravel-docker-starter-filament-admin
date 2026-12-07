@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament\Concerns;
 
+use App\Filament\Pages\Auth\AcceptInvitation;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\ValidateInvitationLink;
 use Filament\Actions\Action;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Auth\MultiFactor\Email\EmailAuthentication;
@@ -18,6 +20,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /**
@@ -39,6 +42,11 @@ trait ConfiguresPanel
                 EmailAuthentication::make(),
             ], isRequired: $requireMultiFactor)
             ->userMenuItems($this->localeMenuItems())
+            // Aceptar una invitación (sin login: el link es firmado). Nombre de la
+            // ruta: filament.{panel}.invitation.accept.
+            ->routes(fn () => Route::get('/invitation/{user}', AcceptInvitation::class)
+                ->middleware(['throttle:20,1', ValidateInvitationLink::class])
+                ->name('invitation.accept'))
             ->sidebarCollapsibleOnDesktop()
             ->unsavedChangesAlerts()
             ->middleware([

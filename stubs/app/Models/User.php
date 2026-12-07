@@ -20,10 +20,15 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 use Spatie\Permission\Traits\HasRoles;
 
+/**
+ * @property Carbon|null $invited_at
+ * @property Carbon|null $invitation_accepted_at
+ */
 #[Fillable(['name', 'email', 'password', 'locale', 'timezone', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasEmailAuthentication, HasLocalePreference, HasName
@@ -53,6 +58,8 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         'app_authentication_secret' => null,
         'app_authentication_recovery_codes' => null,
         'has_email_authentication' => false,
+        'invited_at' => null,
+        'invitation_accepted_at' => null,
     ];
 
     /**
@@ -64,7 +71,17 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'invited_at' => 'datetime',
+            'invitation_accepted_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Tiene una invitación enviada que todavía no aceptó.
+     */
+    public function hasPendingInvitation(): bool
+    {
+        return $this->invited_at !== null && $this->invitation_accepted_at === null;
     }
 
     /**

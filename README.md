@@ -15,9 +15,9 @@ Igual que el resto de la familia, este repo **no contiene código de Laravel**. 
 | Acceso | Login, recuperación de contraseña y perfil, sin registro abierto (los usuarios los crea la institución). Usuarios activos e inactivos | Filament |
 | 2FA | App TOTP con códigos de recuperación, o código por email. **Obligatorio en `/admin`** y opcional en `/portal` | Filament |
 | Roles y permisos | Roles (`super_admin`, `panel_user`), permisos por recurso y acción (`view_any:user`, `update:user`...), pantalla de roles y policies | `spatie/laravel-permission` ^8 + `bezhansalleh/filament-shield` ^4 |
-| Usuarios | Recurso con roles, idioma, zona horaria, activo/inactivo y la acción "restablecer 2FA" | — |
+| Usuarios | Recurso con roles, idioma, zona horaria, activo/inactivo y la acción "restablecer 2FA". **Invitaciones por email:** link firmado de 7 días y de un solo uso para que la persona elija su contraseña | — |
 | Auditoría | Quién cambió qué y cuándo (antes/después), más un log `auth` de ingresos, salidas e intentos fallidos. Visor de solo lectura | `spatie/laravel-activitylog` ^5 |
-| Backups | `pg_dump` + archivos, cifrado opcional, retención y monitor, programados en el scheduler | `spatie/laravel-backup` ^10 |
+| Backups | `pg_dump` + archivos subidos (`storage/app`, nunca el código ni el `.env`), cifrado opcional, retención y monitor, programados en el scheduler. Solo avisa cuando algo falla | `spatie/laravel-backup` ^10 |
 | Idiomas | EN (por defecto) y ES. Idioma por usuario, por navegador o elegido en el menú. Los emails salen en el idioma de cada persona | `laravel-lang/common` + traducciones de Filament |
 | Calidad | Pest 5 (tests de arquitectura, acceso, idioma, auditoría y usuarios), Pint con `strict_types`, Larastan nivel 6 y CI en GitHub Actions | — |
 

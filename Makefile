@@ -3,6 +3,8 @@
 # app, worker y scheduler corren con tu UID/GID (archivos de src/ a tu nombre, en Mac y Linux).
 export HOST_UID := $(shell id -u)
 export HOST_GID := $(shell id -g)
+# Nombre del proyecto de Compose (y de la imagen de desarrollo): la carpeta, en minúsculas.
+export COMPOSE_PROJECT_NAME ?= $(shell basename "$(CURDIR)" | tr 'A-Z' 'a-z' | tr -cd 'a-z0-9_-')
 
 # Nombre real de la base (el que usa el contenedor postgres), leído en el host.
 DB_NAME = $$(docker compose exec -T postgres sh -c 'echo $$POSTGRES_DB')

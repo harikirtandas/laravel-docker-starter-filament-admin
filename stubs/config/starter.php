@@ -21,4 +21,7 @@ return [
     // Cada proyecto suma los suyos (por ejemplo: 'director', 'staff').
     'admin_roles' => array_filter(explode(',', env('ADMIN_ROLES', 'super_admin'))),
 
+    // Días que vale el link de una invitación (App\Actions\Users\InviteUser).
+    'invitation_days' => 7,
+
 ];

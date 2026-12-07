@@ -34,6 +34,7 @@ test('crea un usuario con roles y la contraseña hasheada', function () {
         ->fillForm([
             'name' => 'New Person',
             'email' => 'new.person@example.com',
+            'send_invitation' => false,
             'password' => 'a-long-enough-password',
             'is_active' => true,
             'roles' => [$role->id],
@@ -53,6 +54,7 @@ test('rechaza contraseñas cortas', function () {
         ->fillForm([
             'name' => 'New Person',
             'email' => 'new.person@example.com',
+            'send_invitation' => false,
             'password' => 'short',
         ])
         ->call('create')

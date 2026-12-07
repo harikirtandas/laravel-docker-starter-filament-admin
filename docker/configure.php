@@ -31,6 +31,21 @@ $patches = [
         "'disks' => [\n                'local',\n            ]," => "'disks' => explode(',', env('BACKUP_DISKS', 'local')),",
         "'disks' => ['local']," => "'disks' => explode(',', env('BACKUP_DISKS', 'local')),",
         "'to' => 'your@example.com'," => "'to' => env('BACKUP_NOTIFICATION_EMAIL', 'admin@example.com'),",
+        // Nombre fijo (carpeta de los backups), no derivado de APP_NAME: si cambiara,
+        // el monitor y la limpieza dejarían de ver los backups anteriores.
+        "'name' => env('APP_NAME', 'laravel-backup')," => "'name' => env('BACKUP_NAME', 'laravel-backup'),",
+        // Solo los archivos subidos (storage/app). El código está en git: respaldarlo
+        // no sirve y metería el .env (con secretos) dentro del zip.
+        "                    base_path(),\n                    // storage_path(),  // Include if you use zero downtime deployments and don't follow symlinks\n" => "                    storage_path('app'),\n",
+        "                    base_path('vendor'),\n                    base_path('node_modules'),\n                    storage_path('framework'),\n" => "                    storage_path('app/backup-temp'),\n                    // Los backups del disco `local` viven acá: no respaldar los backups.\n                    storage_path('app/private/'.env('BACKUP_NAME', 'laravel-backup')),\n",
+        // Rutas relativas a storage/app en el zip: iguales en cualquier entorno.
+        "'relative_path' => null," => "'relative_path' => storage_path('app'),",
+        // Después de crear el zip, verifica que se pueda abrir.
+        "'verify_backup' => false," => "'verify_backup' => true,",
+        // Solo se avisa cuando algo falla: un mail diario de que salió bien es ruido.
+        "BackupWasSuccessfulNotification::class => ['mail']," => "BackupWasSuccessfulNotification::class => [],",
+        "HealthyBackupWasFoundNotification::class => ['mail']," => "HealthyBackupWasFoundNotification::class => [],",
+        "CleanupWasSuccessfulNotification::class => ['mail']," => "CleanupWasSuccessfulNotification::class => [],",
         // Retención: 7 diarios, 4 semanales, 6 mensuales.
         "'keep_daily_backups_for_days' => 16," => "'keep_daily_backups_for_days' => 7,",
         "'keep_weekly_backups_for_weeks' => 8," => "'keep_weekly_backups_for_weeks' => 4,",
@@ -54,6 +69,29 @@ foreach ($patches as $file => $replacements) {
 
     file_put_contents($file, $content);
     echo "configure.php: {$file} ajustado.\n";
+}
+
+// activitylog publica su migración sin down(): migrate:rollback dejaba la tabla.
+foreach (glob('database/migrations/*_create_activity_log_table.php') as $file) {
+    $content = file_get_contents($file);
+
+    if (! str_contains($content, 'function down')) {
+        $content = preg_replace(
+            '/\n};\s*$/',
+            "\n\n    public function down(): void\n    {\n        Schema::dropIfExists('activity_log');\n    }\n};\n",
+            $content,
+            1,
+            $count,
+        );
+
+        if ($count !== 1) {
+            fwrite(STDERR, "configure.php: no se pudo agregar down() a {$file}\n");
+            $failed = true;
+        }
+
+        file_put_contents($file, $content);
+        echo "configure.php: {$file} con down().\n";
+    }
 }
 
 exit($failed ? 1 : 0);
