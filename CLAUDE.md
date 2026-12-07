@@ -13,6 +13,7 @@ Contexto para Claude Code (y para quien llegue al repo). Idioma de trabajo: espa
 - Todo corre en Docker: `docker compose exec app php artisan ...`, `make shell`, `make tinker`, `make db-shell` (psql). No hace falta PHP local.
 - Antes de dar algo por terminado: `make check` (Pint `--test`, Larastan nivel 6, Pest). Es lo mismo que corre el CI.
 - Recurso nuevo de Filament: `php artisan make:filament-resource Model --panel=admin`, después `php artisan shield:generate --all --panel=admin --ignore-existing-policies` y `make lint` (Pint agrega `declare(strict_types=1)`, que el test de arquitectura exige en `App\`).
+- **Español neutro con *tú*** ("Elige tu contraseña"): ni voseo ni *usted*. Filament viene en *usted*: `scripts/lang-es-tu.php` (`make lang-es`, lo corre `make install`) genera `lang/vendor/<paquete>/es/…` con solo las frases reemplazadas y ajusta las de Laravel; falla si una frase ya no existe. Correrlo después de actualizar Filament.
 - Textos visibles siempre con `__()`, con la clave en `lang/en/*.php` **y** en `lang/es/*.php`. `tests/Feature/TranslationsTest.php` falla si falta alguna.
 
 ## Decisiones que no hay que deshacer sin pensarlo

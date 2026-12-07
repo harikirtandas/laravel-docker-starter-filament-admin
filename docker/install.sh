@@ -50,6 +50,9 @@ php artisan lang:add en es
 step "Stubs del starter (modelo User, paneles, idioma, auditoría, tests...)"
 cp -R /starter/stubs/. .
 
+step "Español neutro con tú (Filament y Laravel)"
+php scripts/lang-es-tu.php >/dev/null
+
 step "Formato (Pint)"
 vendor/bin/pint --quiet
 

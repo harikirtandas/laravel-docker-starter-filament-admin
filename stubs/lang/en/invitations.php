@@ -20,6 +20,7 @@ return [
         'done' => 'Your account is active.',
     ],
     'fields' => [
+        'email' => 'Email',
         'send_invitation' => 'Send an invitation by email',
         'send_invitation_help' => 'The person chooses their own password. Turn it off to set one now.',
         'invitation' => 'Invitation',

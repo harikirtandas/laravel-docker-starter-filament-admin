@@ -39,4 +39,8 @@ test('tiene las mismas claves de traducción en todos los idiomas habilitados', 
 
     expect(array_values(array_diff($reference, $keys)))->toBe([], "Missing in {$locale}")
         ->and(array_values(array_diff($keys, $reference)))->toBe([], "Only in {$locale}");
-})->with(array_map('basename', glob(__DIR__.'/../../lang/*', GLOB_ONLYDIR)));
+})->with(array_values(array_filter(
+    array_map('basename', glob(__DIR__.'/../../lang/*', GLOB_ONLYDIR)),
+    // lang/vendor guarda reemplazos de traducciones de paquetes, no es un idioma.
+    fn (string $dir): bool => $dir !== 'vendor',
+)));

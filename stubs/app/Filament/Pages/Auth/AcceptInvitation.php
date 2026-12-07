@@ -10,7 +10,9 @@ use Filament\Actions\Action;
 use Filament\Auth\Http\Responses\Contracts\PasswordResetResponse;
 use Filament\Auth\Pages\PasswordReset\ResetPassword;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Component;
 use Illuminate\Contracts\Support\Htmlable;
 use Livewire\Attributes\Locked;
 use SensitiveParameter;
@@ -122,6 +124,19 @@ class AcceptInvitation extends ResetPassword
     public function getSubheading(): string|Htmlable|null
     {
         return __('invitations.page.subheading');
+    }
+
+    /**
+     * La etiqueta de Filament para este campo dice "Restablecer contraseña" en
+     * español (es la de su página de restablecer); acá es solo el email.
+     */
+    protected function getEmailFormComponent(): Component
+    {
+        $component = parent::getEmailFormComponent();
+
+        return $component instanceof TextInput
+            ? $component->label(__('invitations.fields.email'))
+            : $component;
     }
 
     public function getResetPasswordFormAction(): Action

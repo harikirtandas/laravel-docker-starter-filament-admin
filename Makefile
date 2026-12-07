@@ -1,4 +1,4 @@
-.PHONY: install up down restart logs shell db-shell tinker fresh admin test lint analyse check backup dev assets-build track-src
+.PHONY: install up down restart logs shell db-shell tinker fresh admin test lint analyse check backup dev assets-build track-src lang-es
 
 # app, worker y scheduler corren con tu UID/GID (archivos de src/ a tu nombre, en Mac y Linux).
 export HOST_UID := $(shell id -u)
@@ -92,6 +92,11 @@ check:
 
 backup:
 	docker compose exec app php artisan backup:run --only-db
+
+# Español neutro con "tú": reemplaza las frases de Filament en usted (lang/vendor)
+# y ajusta las de Laravel. Volver a correrlo después de actualizar Filament.
+lang-es:
+	docker compose exec app php scripts/lang-es-tu.php
 
 # Vite (solo si el proyecto suma un tema propio de Filament o assets propios).
 dev:

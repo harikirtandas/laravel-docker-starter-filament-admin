@@ -27,7 +27,7 @@ return [
             'created_at' => 'Alta',
         ],
         'helpers' => [
-            'password_keep' => 'Dejala vacía para mantener la contraseña actual.',
+            'password_keep' => 'Déjala vacía para mantener la contraseña actual.',
             'is_active' => 'Un usuario inactivo no puede entrar a ningún panel.',
             'locale_auto' => 'Idioma del navegador',
         ],

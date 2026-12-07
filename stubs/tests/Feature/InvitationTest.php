@@ -163,5 +163,6 @@ test('la página de la invitación se ve en el idioma del usuario', function () 
 
     $this->get(inviteAndGetLink($user), ['Accept-Language' => 'en'])
         ->assertOk()
-        ->assertSee('Activar mi cuenta');
+        ->assertSee('Activar mi cuenta')
+        ->assertDontSee('Restablecer contraseña');
 });
