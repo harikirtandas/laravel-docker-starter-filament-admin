@@ -8,6 +8,23 @@ Contexto para Claude Code (y para quien llegue al repo). Idioma de trabajo: espa
 - **En el repo del template**, `src/` está en `.gitignore`: se versiona la receta (`docker/`, `stubs/`, `Makefile`), no el código. **En un proyecto creado desde el template**, después de `make track-src`, `src/` es la app y se versiona.
 - Antes de tocar algo, mirá si estás en el template (no hay `src/` versionado) o en un proyecto (sí lo hay). Las mejoras del andamiaje van en el template; las de la app, en `src/` del proyecto.
 
+## Qué entra al template y qué no
+
+El template es la base de **cualquier** plataforma de gestión con Laravel + Filament, no la copia de un
+proyecto. Los proyectos creados desde él **no reciben sus cambios** (copian `src/` una sola vez): lo que
+se agrega acá solo le sirve al próximo proyecto y se mantiene dos veces. Por eso:
+
+1. **Siempre:** errores y fallas de seguridad en lo que el template ya trae.
+2. **Siempre:** mejoras de la infraestructura de desarrollo (Docker, Makefile, CI, convenciones).
+3. **Funcionalidades nuevas, solo si cualquier proyecto de la familia las necesita desde el primer
+   día** (por ejemplo, las invitaciones: no hay registro abierto).
+4. **Lo demás, con la "regla de dos":** recién cuando un segundo proyecto lo necesite de verdad (por
+   ejemplo, una imagen de producción o backups a S3 con prueba de restauración).
+5. **Nunca** nada de una institución o un dominio concreto (personas, perfiles, roles de negocio).
+
+Los cambios desde un proyecto se traen **juntos, al cerrar una fase del proyecto**, con una sola
+instalación de prueba (`docker compose down -v && rm -rf src && make install && make check`).
+
 ## Cómo se trabaja
 
 - Todo corre en Docker: `docker compose exec app php artisan ...`, `make shell`, `make tinker`, `make db-shell` (psql). No hace falta PHP local.
