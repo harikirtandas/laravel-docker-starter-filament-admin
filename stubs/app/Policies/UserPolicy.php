@@ -29,12 +29,12 @@ class UserPolicy
 
     public function update(AuthUser $authUser, User $user): bool
     {
-        return $authUser->can('update:user') && ! self::isSuperAdmin($user);
+        return $authUser->can('update:user') && self::canTouch($authUser, $user);
     }
 
     public function delete(AuthUser $authUser, User $user): bool
     {
-        return $authUser->can('delete:user') && ! self::isSuperAdmin($user);
+        return $authUser->can('delete:user') && self::canTouch($authUser, $user);
     }
 
     public function deleteAny(AuthUser $authUser): bool
@@ -75,8 +75,13 @@ class UserPolicy
     /**
      * Nadie que no sea super_admin puede editar ni borrar a un super_admin (ni
      * cambiarle la contraseña, el email o el 2FA): sería tomar su cuenta.
-     * super_admin pasa igual, por Gate::before.
+     * super_admin pasa por Gate::after: esta regla también se evalúa para él.
      */
+    private static function canTouch(AuthUser $authUser, User $user): bool
+    {
+        return ! self::isSuperAdmin($user) || ($authUser instanceof User && self::isSuperAdmin($authUser));
+    }
+
     private static function isSuperAdmin(User $user): bool
     {
         return $user->hasRole(config('filament-shield.super_admin.name'));

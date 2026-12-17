@@ -19,7 +19,8 @@ class RolesSeeder extends Seeder
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        // Soporte técnico: todo, vía Gate::before (config filament-shield.super_admin).
+        // Soporte técnico: todos los permisos vía Gate::after (config filament-shield.super_admin),
+        // sin saltear las reglas de las policies.
         Role::findOrCreate(config('filament-shield.super_admin.name'), 'web');
 
         // Acceso mínimo al portal, sin permisos extra.

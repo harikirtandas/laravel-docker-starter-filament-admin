@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Auth\CaseInsensitiveUserProvider;
 use App\Policies\ActivityPolicy;
 use App\Policies\RolePolicy;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -37,6 +39,10 @@ class AppServiceProvider extends ServiceProvider
 
             return $this->app->isProduction() ? $rule->uncompromised() : $rule;
         });
+
+        // Login y recuperación de contraseña sin distinguir mayúsculas en el email
+        // (config/auth.php usa el driver `eloquent-ci`).
+        Auth::provider('eloquent-ci', fn ($app, array $config) => new CaseInsensitiveUserProvider($app['hash'], $config['model']));
 
         // Modelos de paquetes: la discovery de Laravel no encuentra sus policies
         // en App\Policies, así que se registran a mano. RolePolicy la genera Shield.

@@ -8,6 +8,11 @@ return [
         'access' => 'Accesos y auditoría',
     ],
 
+    'panels' => [
+        'go_to_admin' => 'Ir a Administración',
+        'go_to_portal' => 'Ir al Portal',
+    ],
+
     'users' => [
         'label' => 'usuario',
         'plural_label' => 'usuarios',

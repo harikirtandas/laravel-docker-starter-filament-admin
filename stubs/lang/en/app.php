@@ -11,6 +11,11 @@ return [
         'access' => 'Access & audit',
     ],
 
+    'panels' => [
+        'go_to_admin' => 'Go to Administration',
+        'go_to_portal' => 'Go to Portal',
+    ],
+
     'users' => [
         'label' => 'user',
         'plural_label' => 'users',

@@ -17,6 +17,7 @@ use Filament\Panel;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -61,6 +62,17 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         'invited_at' => null,
         'invitation_accepted_at' => null,
     ];
+
+    /**
+     * En minúsculas y sin espacios: el login lo busca así
+     * (App\Auth\CaseInsensitiveUserProvider).
+     *
+     * @return Attribute<string, string>
+     */
+    protected function email(): Attribute
+    {
+        return Attribute::set(fn (string $value): string => mb_strtolower(trim($value)));
+    }
 
     /**
      * @return array<string, string>

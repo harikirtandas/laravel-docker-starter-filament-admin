@@ -107,7 +107,7 @@ Siempre, al final: crea `src/.env` desde `.env.example` si falta, lo ajusta a es
 
 **Qué variables van en `environment:` y cuáles en `src/.env`.** Igual que en los otros starters de Laravel: una variable de entorno real del contenedor gana sobre `phpunit.xml`, porque Laravel lee `$_SERVER` primero. Por eso `DB_HOST`, `REDIS_HOST` y `MAIL_HOST` van en `docker-compose.yml`, y `DB_CONNECTION`, `DB_DATABASE`, `CACHE_STORE`, `QUEUE_CONNECTION`, `SESSION_DRIVER` y `MAIL_MAILER` van **solo** en `src/.env`. Así `phpunit.xml` pasa los tests a la base `testing`, la caché `array` y la cola `sync` sin configuración extra.
 
-**`super_admin` por `Gate::before`** (`define_via_gate` de Shield). Tiene todos los permisos, incluidos los de recursos que se agreguen después, sin re-sincronizar nada.
+**`super_admin` por `Gate::after`** (`define_via_gate` e `intercept_gate = 'after'` de Shield). Tiene todos los permisos, incluidos los de recursos que se agreguen después, sin re-sincronizar nada; pero cuando una policy dice que no (borrar el rol `super_admin`, editar la auditoría), vale el no. Con `Gate::before` se salteaba esas reglas.
 
 **Los permisos de cada recurso los define `resources.manage`** (`merge: false`). Por eso la auditoría tiene solo `view_any:activity` y `view:activity`, y su policy devuelve `false` para crear, editar o borrar, sin importar el rol.
 
@@ -151,6 +151,8 @@ Producción: imagen final, Caddy o TLS, deploy y hardening del servidor. Tampoco
 - Los datos viven en los volúmenes `postgres-data` y `redis-data`. Para borrarlos de verdad: `docker compose down -v`.
 - **Los volúmenes llevan el nombre de la carpeta del repo** (`<carpeta>_postgres-data`). Si renombrás la carpeta, Compose arranca con una base vacía y los datos quedan en los volúmenes viejos (`docker volume ls`).
 - **Después de cambiar `src/.env`, reiniciá el worker y el scheduler** (`docker compose restart worker scheduler`): son procesos largos y siguen con la configuración que leyeron al arrancar. Si los mails no llegan a Mailpit, empezá por acá. `REDIS_PREFIX` y `CACHE_PREFIX` quedan fijos en `src/.env` para que cambiar `APP_NAME` no mueva las claves de la cola.
+- **Después de cambiar código que corre en la cola** (notificaciones, jobs), también: `docker compose restart worker`. El worker carga las clases una vez y sigue con las viejas; los trabajos fallan con errores que no se explican mirando el código nuevo. En producción, `php artisan queue:restart` al desplegar.
+- **Después de actualizar paquetes de Filament** (o de sumar un plugin con assets propios), `docker compose exec app php artisan filament:assets`: si no, las pantallas nuevas se ven sin estilos.
 
 ## Base de datos (PostgreSQL)
 

@@ -12,15 +12,22 @@
 
 $patches = [
     'config/filament-shield.php' => [
-        // super_admin pasa por Gate::before: tiene todo, incluidos los permisos
-        // que se generen después, sin tener que re-sincronizarlos.
+        // super_admin por Gate (sin permisos asignados): tiene todo, incluidos los
+        // permisos que se generen después, sin tener que re-sincronizarlos.
         "'define_via_gate' => false," => "'define_via_gate' => true,",
+        // ...pero después de las policies (Gate::after): cuando una policy dice que
+        // no (por ejemplo, borrar el rol super_admin o la auditoría), vale el no.
+        "'intercept_gate' => 'before'," => "'intercept_gate' => 'after',",
         // Permisos en snake_case: view_any:user, update:user...
         "'case' => 'pascal'," => "'case' => 'snake',",
         // Los métodos de `resources.manage` reemplazan (no se suman a) los de `policies.methods`.
         "'merge' => true," => "'merge' => false,",
         // La auditoría solo se mira: sus únicos permisos son ver la lista y el detalle.
         "        'manage' => [\n            RoleResource::class => [" => "        'manage' => [\n            App\\Filament\\Admin\\Resources\\Activities\\ActivityResource::class => ['viewAny', 'view'],\n            RoleResource::class => [",
+    ],
+    'config/auth.php' => [
+        // Login y recuperación de contraseña sin distinguir mayúsculas en el email.
+        "'driver' => 'eloquent'," => "'driver' => 'eloquent-ci',",
     ],
     'config/activitylog.php' => [
         // Retención de la auditoría: 3 años (ver 07-seguridad).

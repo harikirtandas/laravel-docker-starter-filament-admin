@@ -81,3 +81,17 @@ test('lee los roles de admin de la config', function () {
 
     $this->actingAs($director)->get('/admin')->assertOk();
 });
+
+test('el login no distingue mayúsculas en el email', function () {
+    Filament::setCurrentPanel('admin');
+    $user = User::factory()->withRole('panel_user')->create(['email' => 'Mayus@Example.com']);
+
+    expect($user->email)->toBe('mayus@example.com');
+
+    livewire(Login::class)
+        ->fillForm(['email' => 'MAYUS@example.COM', 'password' => 'password'])
+        ->call('authenticate')
+        ->assertHasNoFormErrors();
+
+    $this->assertAuthenticatedAs($user);
+});

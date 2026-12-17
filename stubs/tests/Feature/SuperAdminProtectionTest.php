@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\Users\Pages\CreateUser;
 use App\Filament\Admin\Resources\Users\Pages\EditUser;
 use App\Models\User;
 use Filament\Facades\Filament;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -62,4 +63,21 @@ test('otros roles no pueden dar el rol super_admin', function () {
         ->call('save');
 
     expect($this->manager->fresh()->hasRole('super_admin'))->toBeFalse();
+});
+
+test('super_admin tiene todos los permisos, pero respeta las reglas de las policies', function () {
+    $superAdmin = User::factory()->withRole('super_admin')->create();
+
+    // Permisos sueltos, también los que se agreguen después, sin asignarlos.
+    Permission::findOrCreate('export:user', 'web');
+    expect($superAdmin->can('export:user'))->toBeTrue()
+        ->and($superAdmin->can('viewAny', User::class))->toBeTrue()
+        // Edita a otro super_admin y su rol…
+        ->and($superAdmin->can('update', User::factory()->withRole('super_admin')->create()))->toBeTrue()
+        ->and($superAdmin->can('update', Role::findByName('super_admin')))->toBeTrue()
+        // …pero no borra el rol super_admin ni la auditoría (Gate::after: vale el "no" de la policy).
+        ->and($superAdmin->can('delete', Role::findByName('super_admin')))->toBeFalse();
+
+    activity()->log('algo');
+    expect($superAdmin->can('delete', Activity::query()->firstOrFail()))->toBeFalse();
 });
